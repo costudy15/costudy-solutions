@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>코스터디 비주얼 풀이 — 필수예제 01 · 방향벡터가 주어진 직선</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--tx:#222;--mut:#666;--faint:#9a988f;--line:#e6e5e1;--surf:#f6f5f1;
+ --pri:#185FA5;--pink:#C2185B;--green:#1E7F5C;--red:#C0392B;--brown:#993C1D;--gold:#BA7517;
+ --info:#E6F1FB;--infotx:#0C447C;--warnbg:#FAEEDA;--warntx:#854F0B;
+ --okbg:#E1F5EE;--oktx:#0F6E56;--pinkbg:#FCE9F1;--bd:#dcdbd6;--purple:#7A3FA0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif;
+ color:var(--tx);background:#fff;letter-spacing:-.01em}
+.cs-app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:680px;margin:0 auto;
+ border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.cs-doc{flex:0 0 auto;font-size:12px;color:var(--faint);padding:9px 14px;border-bottom:1px solid var(--line);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-doc b{color:var(--mut);font-weight:600}
+.cs-figwrap{flex:0 0 auto;height:42vh;min-height:230px;padding:6px;display:flex;align-items:center;
+ justify-content:center;background:#fff;border-bottom:1px solid var(--line);position:relative;cursor:pointer}
+.scene{display:none;width:100%;height:100%;animation:sf .3s ease;position:relative}
+.scene.active{display:block}
+@keyframes sf{from{opacity:0}to{opacity:1}}
+.scene svg{width:100%;height:100%}
+.scene text{font-family:'Pretendard Variable',Pretendard,sans-serif}
+.cs-taphint{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--faint);background:#fff;
+ padding:2px 8px;border-radius:10px;border:1px solid var(--line);opacity:.85;z-index:3}
+.rv{opacity:0;transition:opacity .45s ease .05s}
+.rv.on{opacity:1}
+.pop{transform:scale(.4);transform-origin:center;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+.pop.on{transform:scale(1)}
+.cs-stage{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 16px 18px}
+.cs-panel{display:none;animation:fade .25s ease}
+.cs-panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cs-prob{font-size:15px;line-height:1.75;color:#333}
+.cs-prob .lead{display:inline-block;font-size:12px;font-weight:700;color:var(--infotx);background:var(--info);
+ padding:3px 10px;border-radius:9px;margin-bottom:9px}
+.cs-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.cs-badge{font-size:12px;font-weight:700;background:var(--info);color:var(--infotx);padding:3px 10px;border-radius:9px}
+.cs-title{font-size:15.5px;font-weight:700}
+.cs-hint{font-size:14px;color:#4a4a44;background:var(--surf);border-radius:11px;padding:11px 14px;line-height:1.65}
+.cs-hint-tag{display:block;font-size:12px;font-weight:700;color:var(--warntx);margin-bottom:4px}
+.cs-body{display:none;margin-top:11px}
+.cs-body.show{display:block;animation:fade .25s ease}
+.cs-why{font-size:13.5px;color:var(--warntx);background:var(--warnbg);padding:10px 13px;border-radius:11px;line-height:1.6;margin-bottom:9px}
+.cs-why b{color:#6b3c05}
+.cs-math{margin:7px 0;font-size:1em;overflow-x:auto;text-align:center}
+.cs-key{background:var(--pinkbg);border:1.5px solid #EFB9CF;border-radius:10px;padding:8px 12px;margin:8px 0;
+ text-align:center;color:var(--pink);font-weight:600;overflow-x:auto}
+.cs-ans{font-size:15px;font-weight:700;color:var(--oktx);background:var(--okbg);padding:11px 14px;border-radius:11px;margin-top:11px;text-align:center;line-height:1.9}
+.dt-btn{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--mut);
+ background:#fff;border:1px solid var(--bd);border-radius:9px;padding:5px 11px;cursor:pointer;font-family:inherit;margin-top:4px}
+.dt{display:none;margin-top:8px;font-size:13.5px;color:#55524a;background:#fbfaf7;border:1px dashed #d4d1c6;
+ border-radius:10px;padding:10px 13px;line-height:1.7}
+.dt.open{display:block;animation:fade .2s ease}
+.dt .op{color:#8a97a8;font-size:12px}
+.ck{margin-top:10px;background:#fff;border:1.6px solid #9cc2e8;border-radius:12px;padding:11px 13px;transition:box-shadow .2s}
+.ck.flash{box-shadow:0 0 0 3px rgba(24,95,165,.25)}
+.ck-q{font-size:13.5px;font-weight:700;color:var(--infotx);margin-bottom:8px}
+.ck-q .b{display:inline-block;font-size:11px;background:var(--info);border-radius:8px;padding:1px 8px;margin-right:6px}
+.ck-opt{display:block;width:100%;text-align:left;font-family:inherit;font-size:13.5px;color:#444;
+ background:var(--surf);border:1.4px solid #dedcd4;border-radius:10px;padding:9px 12px;margin:6px 0;cursor:pointer;transition:all .15s}
+.ck-opt:active{transform:scale(.99)}
+.ck-opt.good{background:var(--okbg);border-color:var(--green);color:var(--oktx);font-weight:700}
+.ck-opt.bad{background:#FDECEA;border-color:var(--red);color:var(--red);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.ck-fb{display:none;font-size:12.5px;color:var(--red);margin-top:5px;line-height:1.5}
+.ck-fb.show{display:block}
+.ck-fb.okc{color:var(--oktx)}
+.ck-skip{display:none;font-size:12px;color:var(--faint);text-decoration:underline;background:none;border:none;
+ font-family:inherit;cursor:pointer;margin-top:6px;padding:0}
+.ck-skip.show{display:inline}
+.sumwrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px}
+.sumcard{width:100%;max-width:520px;background:#fff;border:2px solid var(--pri);border-radius:16px;padding:14px 16px;
+ box-shadow:0 6px 18px rgba(24,95,165,.12)}
+.sumcard .st{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.sumcard .st .mk{width:26px;height:26px;border-radius:7px;background:var(--red);color:#fff;font-size:12px;
+ font-weight:800;display:flex;align-items:center;justify-content:center}
+.sumcard .st b{font-size:15px}
+.sumcard .st span{margin-left:auto;font-size:11px;color:var(--faint)}
+.sumrow{display:flex;align-items:baseline;gap:9px;padding:5.5px 0;border-bottom:1px dashed #eceae2;font-size:13px}
+.sumrow:last-of-type{border-bottom:none}
+.sumrow .n{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--pri);color:#fff;
+ font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;align-self:center}
+.sumrow .k{color:#444;line-height:1.5}
+.sumrow .k b{color:var(--pink)}
+.sumans{margin-top:9px;background:var(--okbg);border:1.6px solid var(--green);border-radius:10px;
+ text-align:center;font-size:13.5px;font-weight:800;color:var(--oktx);padding:8px;line-height:1.7}
+.cs-nav{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px;
+ border-top:1px solid var(--bd);background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.04)}
+.cs-prev{flex:0 0 auto;font-size:14px;font-family:inherit;background:#fff;border:1px solid var(--bd);border-radius:10px;
+ padding:11px 14px;color:var(--mut);cursor:pointer}
+.cs-prev:disabled{opacity:.4}
+.cs-mid{flex:1 1 auto;text-align:center}
+.cs-dots{display:flex;gap:5px;justify-content:center;margin-bottom:3px}
+.cs-dot{width:7px;height:7px;border-radius:50%;background:#d6d5cf}
+.cs-dot.fill{background:var(--pri)}
+.cs-prog{font-size:11px;color:var(--faint)}
+.cs-next{flex:0 0 auto;font-size:14.5px;font-weight:700;font-family:inherit;background:var(--pri);border:none;border-radius:10px;
+ padding:12px 18px;color:#fff;cursor:pointer;min-width:118px}
+.cs-next.reveal{background:#fff;color:var(--infotx);border:1px solid #9cc2e8}
+.cs-next:disabled{background:#cfd8e2;color:#fff;cursor:default}
+.katex{font-size:1em}
+.katex-display{margin:.4em 0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<marker id="ah-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+  <path d="M0,0 L10,5 L0,10 z" fill="#185FA5"/></marker>
+<marker id="ah-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+  <path d="M0,0 L10,5 L0,10 z" fill="#C2185B"/></marker>
+<marker id="ah-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+  <path d="M0,0 L10,5 L0,10 z" fill="#BA7517"/></marker>
+<marker id="ah-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+  <path d="M0,0 L10,5 L0,10 z" fill="#0F6E56"/></marker>
+<g id="axes">
+  <line x1="40" y1="158" x2="304" y2="158" stroke="#C9C7C0" stroke-width="1.1"/>
+  <line x1="136" y1="14" x2="136" y2="278" stroke="#C9C7C0" stroke-width="1.1"/>
+  <text x="308" y="162" font-size="11" fill="#9a988f">x</text>
+  <text x="140" y="14" font-size="11" fill="#9a988f">y</text>
+  <text x="129" y="170" font-size="10" fill="#9a988f">O</text>
+</g>
+<g id="l1">
+  <line x1="40" y1="26" x2="304" y2="224" stroke="#185FA5" stroke-width="2.2"/>
+  <circle cx="184" cy="134" r="3.4" fill="#185FA5"/>
+  <text x="192" y="130" font-size="11" fill="#185FA5">(2, 1)</text>
+</g>
+</defs>
+</svg>
+
+<div class="cs-app">
+  <div class="cs-doc"><b>코스터디 비주얼 풀이</b> · 기하 — 직선의 방정식 · 필수예제 01 (p.218)</div>
+
+  <div class="cs-figwrap" id="figtap">
+
+    <!-- 장면 0 : 문제 -->
+    <div class="scene active" data-scene="0">
+    <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+      <use href="#axes"/><use href="#l1"/>
+      <text x="60" y="52" font-size="11.5" font-weight="700" fill="#185FA5">주어진 직선 (1)</text>
+      <circle cx="184" cy="230" r="4.2" fill="#C2185B"/>
+      <text x="192" y="238" font-size="11.5" font-weight="700" fill="#C2185B">(2, −3)</text>
+      <circle cx="88" cy="38" r="4" fill="#7A3FA0"/><text x="70" y="30" font-size="11.5" font-weight="700" fill="#7A3FA0">A(−2, 5)</text>
+      <circle cx="160" cy="62" r="4" fill="#7A3FA0"/><text x="166" y="56" font-size="11.5" font-weight="700" fill="#7A3FA0">B(1, 4)</text>
+      <circle cx="184" cy="158" r="4.2" fill="#0F6E56"/>
+      <text x="192" y="152" font-size="11.5" font-weight="700" fill="#0F6E56">(2, 0)</text>
+      <text x="180" y="294" text-anchor="middle" font-size="12" fill="#9a988f">이 점들을 지나는 "평행한" 직선을 찾아라</text>
+    </svg>
+    </div>
+
+    <!-- 장면 1 : 위장 벗기기 -->
+    <div class="scene" data-scene="1">
+    <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+      <rect x="36" y="36" width="128" height="66" rx="12" fill="#F6F5F1" stroke="#dcdbd6"/>
+      <text x="100" y="62" text-anchor="middle" font-size="14" fill="#444">(x−2)/4 = (1−y)/3</text>
+      <text x="100" y="86" text-anchor="middle" font-size="11" fill="#C0392B" font-weight="700">⚠ 분자가 1−y … 위장!</text>
+      <g class="rv" data-rv="1">
+        <path d="M 170 69 L 200 69" stroke="#993C1D" stroke-width="2.4" marker-end="url(#ah-g)"/>
+        <text x="185" y="58" text-anchor="middle" font-size="10.5" fill="#993C1D">표준형으로</text>
+      </g>
+      <g class="rv pop" data-rv="1">
+        <rect x="208" y="36" width="128" height="66" rx="12" fill="#FCE9F1" stroke="#C2185B" stroke-width="1.6"/>
+        <text x="272" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#C2185B">(x−2)/4 = (y−1)/(−3)</text>
+        <text x="272" y="86" text-anchor="middle" font-size="11" fill="#C2185B">분모가 곧 방향벡터</text>
+      </g>
+      <g class="rv pop" data-rv="1">
+        <rect x="96" y="150" width="168" height="72" rx="14" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.8"/>
+        <line x1="126" y1="196" x2="222" y2="196" stroke="#185FA5" stroke-width="3" marker-end="url(#ah-b)" transform="rotate(-18 174 196)"/>
+        <text x="180" y="172" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0C447C">u⃗ = (4, −3)</text>
+      </g>
+      <text x="180" y="272" text-anchor="middle" font-size="12" fill="#9a988f">분수식은 반드시 (y−y₁)/u₂ 꼴로 고친 뒤 읽는다</text>
+    </svg>
+    </div>
+
+    <!-- 장면 2 : 평행 이식 (1) -->
+    <div class="scene" data-scene="2">
+    <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+      <use href="#axes"/><use href="#l1"/>
+      <line x1="136" y1="98" x2="232" y2="170" stroke="#185FA5" stroke-width="3" marker-end="url(#ah-b)"/>
+      <text x="196" y="112" font-size="11.5" font-weight="700" fill="#185FA5">u⃗=(4,−3)</text>
+      <circle cx="184" cy="230" r="4.2" fill="#C2185B"/>
+      <text x="126" y="238" font-size="11.5" font-weight="700" fill="#C2185B">(2, −3)</text>
+      <g class="rv" data-rv="2">
+        <line x1="40" y1="122" x2="248" y2="278" stroke="#C2185B" stroke-width="2.2" stroke-dasharray="7 4"/>
+        <line x1="112" y1="176" x2="208" y2="248" stroke="#C2185B" stroke-width="3" marker-end="url(#ah-p)"/>
+        <text x="204" y="212" font-size="11.5" font-weight="700" fill="#C2185B">같은 u⃗!</text>
+      </g>
+      <g class="rv pop" data-rv="2">
+        <rect x="196" y="26" width="150" height="40" rx="10" fill="#FCE9F1" stroke="#C2185B" stroke-width="1.5"/>
+        <text x="271" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#C2185B">(x−2)/4 = (y+3)/(−3)</text>
+      </g>
+      <text x="180" y="296" text-anchor="middle" font-size="12" fill="#9a988f">평행 = 방향벡터를 복사해 점만 갈아끼운다</text>
+    </svg>
+    </div>
+
+    <!-- 장면 3 : 두 점으로 방향 만들기 (2) -->
+    <div class="scene" data-scene="3">
+    <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+      <use href="#axes"/>
+      <circle cx="88" cy="38" r="4.2" fill="#7A3FA0"/><text x="52" y="32" font-size="12" font-weight="700" fill="#7A3FA0">A(−2, 5)</text>
+      <circle cx="160" cy="62" r="4.2" fill="#7A3FA0"/><text x="166" y="54" font-size="12" font-weight="700" fill="#7A3FA0">B(1, 4)</text>
+      <g class="rv" data-rv="3">
+        <line x1="40" y1="22" x2="304" y2="110" stroke="#7A3FA0" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>
+        <line x1="88" y1="38" x2="160" y2="62" stroke="#BA7517" stroke-width="3.4" marker-end="url(#ah-g)"/>
+        <text x="112" y="76" font-size="12.5" font-weight="800" fill="#BA7517">AB⃗</text>
+      </g>
+      <g class="rv pop" data-rv="3">
+        <rect x="176" y="118" width="160" height="66" rx="13" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.7"/>
+        <text x="256" y="145" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9A5A12">AB⃗ = B − A</text>
+        <text x="256" y="168" text-anchor="middle" font-size="14" font-weight="800" fill="#9A5A12">= (3, −1)</text>
+      </g>
+      <text x="180" y="294" text-anchor="middle" font-size="12" fill="#9a988f">두 점이 있으면 방향벡터는 스스로 만든다: 도착 − 출발</text>
+    </svg>
+    </div>
+
+    <!-- 장면 4 : 이식 → 답 (2) -->
+    <div class="scene" data-scene="4">
+    <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+      <use href="#axes"/>
+      <line x1="40" y1="22" x2="304" y2="110" stroke="#7A3FA0" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>
+      <line x1="88" y1="38" x2="160" y2="62" stroke="#BA7517" stroke-width="3" marker-end="url(#ah-g)"/>
+      <text x="100" y="80" font-size="11.5" font-weight="700" fill="#BA7517">AB⃗=(3,−1)</text>
+      <circle cx="184" cy="158" r="4.2" fill="#0F6E56"/>
+      <text x="176" y="146" font-size="11.5" font-weight="700" fill="#0F6E56">(2, 0)</text>
+      <g class="rv" data-rv="4">
+        <line x1="40" y1="110" x2="304" y2="198" stroke="#0F6E56" stroke-width="2.4"/>
+        <line x1="184" y1="158" x2="256" y2="182" stroke="#0F6E56" stroke-width="3" marker-end="url(#ah-o)"/>
+        <text x="238" y="200" font-size="11.5" font-weight="700" fill="#0F6E56">같은 방향!</text>
+      </g>
+      <g class="rv pop" data-rv="4">
+        <rect x="182" y="234" width="152" height="40" rx="10" fill="#E1F5EE" stroke="#1E7F5C" stroke-width="1.7"/>
+        <text x="258" y="259" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F6E56">(x−2)/3 = −y</text>
+      </g>
+      <text x="180" y="296" text-anchor="middle" font-size="12" fill="#9a988f">(1)도 (2)도 한 문장 — 방향을 빌려와 점에 심는다</text>
+    </svg>
+    </div>
+
+    <!-- 장면 5 : 한 장 요약 -->
+    <div class="scene" data-scene="5">
+      <div class="sumwrap">
+        <div class="sumcard">
+          <div class="st"><span class="mk">CO</span><b>한 장 요약 — 필수예제 01</b><span>복습은 이 화면만 📸</span></div>
+          <div class="sumrow"><span class="n">1</span><span class="k">(1−y)/3은 위장 — <b>(y−1)/(−3)</b>으로 고쳐야 u⃗=(4, −3)</span></div>
+          <div class="sumrow"><span class="n">2</span><span class="k">평행 ⟹ 방향벡터 복사, 점만 교체: <b>(x−2)/4 = (y+3)/(−3)</b></span></div>
+          <div class="sumrow"><span class="n">3</span><span class="k">두 점 ⟹ 방향벡터는 직접 제조: <b>AB⃗ = B−A = (3, −1)</b></span></div>
+          <div class="sumrow"><span class="n">4</span><span class="k">점 (2, 0)에 이식: <b>(x−2)/3 = −y</b></span></div>
+          <div class="sumans">정답 (1) (x−2)/4 = (y+3)/(−3) &nbsp;&nbsp; (2) (x−2)/3 = −y</div>
+        </div>
+      </div>
+    </div>
+
+    <span class="cs-taphint">탭하면 다음 ▸</span>
+  </div>
+
+  <!-- ============ 텍스트 ============ -->
+  <div class="cs-stage" id="stage">
+
+    <section class="cs-panel active" data-panel="0">
+      <div class="cs-prob"><span class="lead">필수예제 01 · 좌표평면에서 방향벡터가 주어진 직선</span><br>
+      다음 직선의 방정식을 구하시오.<br>
+      (1) 직선 $\dfrac{x-2}{4}=\dfrac{1-y}{3}$에 평행하고 점 $(2,\,-3)$을 지나는 직선<br>
+      (2) 두 점 $\mathrm{A}(-2,\,5)$, $\mathrm{B}(1,\,4)$를 지나는 직선에 평행하고 점 $(2,\,0)$을 지나는 직선</div>
+    </section>
+
+    <section class="cs-panel" data-panel="1">
+      <div class="cs-head"><span class="cs-badge">1단계</span><span class="cs-title">위장 벗기기 — 방향벡터를 잘못 읽게 만드는 함정</span></div>
+      <div class="cs-hint"><span class="cs-hint-tag">💭 먼저 생각해보세요</span>
+        위 그림의 왼쪽 카드를 보세요. 분자가 $y-1$이 아니라 $1-y$예요.
+        분모만 보고 방향벡터를 $(4,\,3)$이라고 읽으면… 어떻게 될까요?</div>
+      <div class="ck" data-ck="1">
+        <div class="ck-q"><span class="b">✋ 체크</span>직선 $\dfrac{x-2}{4}=\dfrac{1-y}{3}$의 방향벡터는?</div>
+        <button class="ck-opt" data-why="분자가 1−y = −(y−1)이에요. 숨은 부호를 무시하면 기울기가 반대인 엉뚱한 직선이 됩니다.">$\vec u=(4,\,3)$</button>
+        <button class="ck-opt" data-ok="1">$\vec u=(4,\,-3)$</button>
+        <button class="ck-opt" data-why="분모의 순서가 그대로 (u₁, u₂)예요 — x쪽 분모가 첫 성분, y쪽 분모가 둘째 성분입니다.">$\vec u=(-3,\,4)$</button>
+        <div class="ck-fb"></div>
+        <button class="ck-skip">그냥 풀이 볼래요 →</button>
+      </div>
+      <div class="cs-body" data-step="1">
+        <div class="cs-why"><b>🔑 왜 고쳐 쓰나?</b> — 공식 $\dfrac{x-x_1}{u_1}=\dfrac{y-y_1}{u_2}$은 분자가 반드시
+        $x-x_1,\ y-y_1$ 꼴일 때만 분모를 방향벡터로 읽을 수 있어요. $1-y$는 <b>부호를 숨긴 위장</b>입니다.</div>
+        <div class="cs-key">$\dfrac{1-y}{3}=\dfrac{y-1}{-3}\ \Rightarrow\ \vec u=(4,\,-3)$</div>
+        <button class="dt-btn" data-dt="1">🖩 계산 펼치기</button>
+        <div class="dt" id="d1">
+          <span class="op">(분자·분모에 −1 곱)</span> $\dfrac{1-y}{3}=\dfrac{-(y-1)}{3}=\dfrac{y-1}{-3}$<br>
+          <span class="op">(검산)</span> 직선 위의 점 $(2,1)$: $x=2$ 대입 시 양변 $0$ ✓ — 점 $(2,1)$, 방향 $(4,-3)$
+        </div>
+      </div>
+    </section>
+
+    <section class="cs-panel" data-panel="2">
+      <div class="cs-head"><span class="cs-badge">2단계</span><span class="cs-title">(1) 평행 — 방향벡터를 복사해 새 점에 심는다</span></div>
+      <div class="cs-hint"><span class="cs-hint-tag">💭 먼저 생각해보세요</span>
+        "평행하다"는 조건이 우리에게 공짜로 주는 것은 무엇일까요?
+        그림에서 파란 직선의 화살표를 분홍 점 $(2,-3)$으로 옮겨 보세요.</div>
+      <div class="cs-body" data-step="2">
+        <div class="cs-why"><b>🔑 평행의 번역</b> — 평행한 두 직선은 <b>방향벡터가 같다</b>(정확히는 실수배).
+        그러니 $\vec u=(4,-3)$을 그대로 들고 와서, 지나는 점만 $(2,-3)$으로 바꿔 끼우면 끝.</div>
+        <div class="cs-key">$\dfrac{x-2}{4}=\dfrac{y+3}{-3}$</div>
+        <button class="dt-btn" data-dt="2">🖩 계산 펼치기</button>
+        <div class="dt" id="d2">
+          <span class="op">(공식 대입)</span> 점 $(2,-3)$, $\vec u=(4,-3)$: $\dfrac{x-2}{4}=\dfrac{y-(-3)}{-3}$<br>
+          <span class="op">(검산)</span> $x=2,\ y=-3$ 대입 → 양변 $0=0$ ✓, 방향 $(4,-3)$은 원래 직선과 평행 ✓
+        </div>
+      </div>
+    </section>
+
+    <section class="cs-panel" data-panel="3">
+      <div class="cs-head"><span class="cs-badge">3단계</span><span class="cs-title">(2) 두 점 — 방향벡터가 없으면 직접 만든다</span></div>
+      <div class="cs-hint"><span class="cs-hint-tag">💭 먼저 생각해보세요</span>
+        이번엔 방향벡터가 안 보여요. 대신 두 점 $\mathrm A(-2,5)$, $\mathrm B(1,4)$가 있죠.
+        점 두 개로 "방향"을 만드는 방법은?</div>
+      <div class="ck" data-ck="3">
+        <div class="ck-q"><span class="b">✋ 체크</span>두 점 $\mathrm A(-2,5)$, $\mathrm B(1,4)$를 지나는 직선의 방향벡터는?</div>
+        <button class="ck-opt" data-why="더하면 방향이 아니라 평행사변형의 대각선이 돼요. 방향은 '차'로 만듭니다.">$(-2+1,\ 5+4)=(-1,\,9)$</button>
+        <button class="ck-opt" data-why="중점은 '위치'예요. 우리가 필요한 건 A에서 B로 가는 '방향'입니다.">중점 $\left(-\tfrac12,\ \tfrac92\right)$</button>
+        <button class="ck-opt" data-ok="1">$\overrightarrow{\mathrm{AB}}=(1-(-2),\ 4-5)=(3,\,-1)$</button>
+        <div class="ck-fb"></div>
+        <button class="ck-skip">그냥 풀이 볼래요 →</button>
+      </div>
+      <div class="cs-body" data-step="3">
+        <div class="cs-why"><b>🔑 도착 − 출발</b> — 두 점을 잇는 화살표 $\overrightarrow{\mathrm{AB}}$가 곧 그 직선의 방향벡터.
+        성분은 항상 <b>도착점 − 출발점</b>으로 만듭니다.</div>
+        <div class="cs-key">$\overrightarrow{\mathrm{AB}}=(3,\,-1)$</div>
+        <button class="dt-btn" data-dt="3">🖩 계산 펼치기</button>
+        <div class="dt" id="d3">
+          <span class="op">(성분 계산)</span> $(1-(-2),\ 4-5)=(3,-1)$<br>
+          <span class="op">(참고)</span> $\overrightarrow{\mathrm{BA}}=(-3,1)$을 써도 같은 직선 — 방향벡터는 실수배 자유
+        </div>
+      </div>
+    </section>
+
+    <section class="cs-panel" data-panel="4">
+      <div class="cs-head"><span class="cs-badge">4단계</span><span class="cs-title">(2) 이식 — 그리고 반전: 두 문제는 같은 문제였다</span></div>
+      <div class="cs-hint"><span class="cs-hint-tag">💭 먼저 생각해보세요</span>
+        이제 재료가 (1)과 똑같아졌어요: 방향벡터 $(3,-1)$ + 점 $(2,0)$.
+        2단계에서 한 일을 그대로 반복하면?</div>
+      <div class="cs-body" data-step="4">
+        <div class="cs-why"><b>🔁 복선 회수</b> — (1)은 방향벡터를 <b>빌려왔고</b>, (2)는 <b>만들었을</b> 뿐,
+        그다음은 완전히 같은 동작이에요. "평행 문제 = 방향벡터 구하기 + 점에 이식" 한 문장으로 끝.</div>
+        <div class="cs-key">$\dfrac{x-2}{3}=\dfrac{y}{-1}\ \left(=-y\right)$</div>
+        <button class="dt-btn" data-dt="4">🖩 계산 펼치기</button>
+        <div class="dt" id="d4">
+          <span class="op">(공식 대입)</span> 점 $(2,0)$, $\vec u=(3,-1)$: $\dfrac{x-2}{3}=\dfrac{y-0}{-1}$<br>
+          <span class="op">(검산)</span> $(2,0)$ 대입 → $0=0$ ✓, 방향 $(3,-1)$은 $\overrightarrow{\mathrm{AB}}$와 일치 ✓
+        </div>
+        <div class="cs-ans">정답&nbsp; (1) $\dfrac{x-2}{4}=\dfrac{y+3}{-3}$ &nbsp;&nbsp; (2) $\dfrac{x-2}{3}=-y$</div>
+      </div>
+    </section>
+
+    <section class="cs-panel" data-panel="5">
+      <div class="cs-prob"><span class="lead">한 장 요약</span><br>
+      위 카드가 이 문제의 전부예요. 캡처해 두고, 내일 카드만 보고 <b>혼자 다시 풀어보는 것</b>이 최고의 복습입니다.
+      특히 1번 줄의 <b>부호 위장</b>은 시험에서 가장 많이 틀리는 지점 — 분수식을 보면 반드시 표준형부터!</div>
+    </section>
+  </div>
+
+  <nav class="cs-nav">
+    <button class="cs-prev" id="prevBtn">이전</button>
+    <div class="cs-mid"><div class="cs-dots"><span class="cs-dot"></span><span class="cs-dot"></span><span class="cs-dot"></span><span class="cs-dot"></span></div><div class="cs-prog" id="prog"></div></div>
+    <button class="cs-next" id="nextBtn">풀이 시작 ▸</button>
+  </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+(function(){
+  var T=4, SUM=5;
+  var views=[{step:0,phase:'p'}];
+  for(var k=1;k<=T;k++){views.push({step:k,phase:'hint'});views.push({step:k,phase:'show'});}
+  views.push({step:SUM,phase:'sum'});
+  var vi=0;
+  var CK={1:true,3:true}, ckDone={1:false,3:false};
+  var panels={}, scenes={};
+  document.querySelectorAll('.cs-panel').forEach(function(p){panels[+p.dataset.panel]=p;});
+  document.querySelectorAll('.scene').forEach(function(s){scenes[+s.dataset.scene]=s;});
+
+  function render(){
+    var v=views[vi];
+    Object.keys(panels).forEach(function(k){panels[k].classList.toggle('active',(+k)===v.step);});
+    Object.keys(scenes).forEach(function(k){scenes[k].classList.toggle('active',(+k)===v.step);});
+    var body=panels[v.step]?panels[v.step].querySelector('.cs-body'):null;
+    if(body) body.classList.toggle('show', v.phase==='show');
+    document.querySelectorAll('[data-rv]').forEach(function(el){
+      el.classList.toggle('on', +el.dataset.rv===v.step && v.phase==='show');
+    });
+    var nb=document.getElementById('nextBtn'), pb=document.getElementById('prevBtn');
+    pb.disabled=(vi===0); nb.classList.remove('reveal'); nb.disabled=false;
+    if(v.step===0){nb.textContent='풀이 시작 ▸';}
+    else if(v.phase==='sum'){nb.textContent='처음부터';}
+    else if(v.phase==='hint'){
+      if(CK[v.step]&&!ckDone[v.step]){nb.textContent='✋ 체크 먼저!';nb.disabled=true;}
+      else{nb.textContent='풀이 보기 ▾';nb.classList.add('reveal');}
+    }
+    else if(v.step<T){nb.textContent='다음 단계 ▸';}
+    else{nb.textContent='요약 카드 ▸';}
+    var done=v.step===0?0:(v.phase==='sum'?T:(v.phase==='show'?v.step:v.step-1));
+    document.querySelectorAll('.cs-dot').forEach(function(d,i){d.classList.toggle('fill',i<done);});
+    document.getElementById('prog').textContent=
+      v.step===0?('문제 · 총 '+T+'단계'):(v.phase==='sum'?'한 장 요약':(v.step+' / '+T+'단계'));
+    document.getElementById('stage').scrollTop=0;
+  }
+  function resetCK(){
+    ckDone={1:false,3:false};
+    document.querySelectorAll('.ck-opt').forEach(function(b){b.classList.remove('good','bad');});
+    document.querySelectorAll('.ck-fb').forEach(function(f){f.classList.remove('show','okc');f.textContent='';});
+    document.querySelectorAll('.ck-skip').forEach(function(s){s.classList.remove('show');});
+  }
+  function next(){
+    var v=views[vi];
+    if(v.phase==='sum'){vi=0;resetCK();render();return;}
+    if(v.phase==='hint'&&CK[v.step]&&!ckDone[v.step]){
+      var ck=document.querySelector('.ck[data-ck="'+v.step+'"]');
+      if(ck){ck.classList.add('flash');setTimeout(function(){ck.classList.remove('flash');},450);}
+      return;
+    }
+    if(vi<views.length-1){vi++;render();}
+  }
+  function prev(){if(vi>0){vi--;render();}}
+  document.getElementById('nextBtn').onclick=next;
+  document.getElementById('prevBtn').onclick=prev;
+  document.getElementById('figtap').onclick=next;
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(['ArrowLeft','ArrowUp','Backspace','PageUp'].indexOf(e.key)>=0){e.preventDefault();prev();}
+    else if([' ','ArrowRight','ArrowDown','Enter','PageDown'].indexOf(e.key)>=0){e.preventDefault();next();}
+  });
+  document.querySelectorAll('.ck').forEach(function(ck){
+    var step=+ck.dataset.ck, fb=ck.querySelector('.ck-fb'), skip=ck.querySelector('.ck-skip');
+    ck.querySelectorAll('.ck-opt').forEach(function(b){
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        if(ckDone[step])return;
+        if(b.dataset.ok){
+          b.classList.add('good');fb.textContent='정확해요! 풀이로 넘어갑니다 👏';fb.classList.add('show','okc');
+          ckDone[step]=true;render();setTimeout(next,650);
+        }else{
+          b.classList.add('bad');fb.textContent='🤔 '+b.dataset.why;fb.classList.remove('okc');fb.classList.add('show');
+          skip.classList.add('show');
+          setTimeout(function(){b.classList.remove('bad');},700);
+        }
+      });
+    });
+    skip.addEventListener('click',function(e){
+      e.stopPropagation();ckDone[step]=true;
+      fb.textContent='괜찮아요 — 풀이를 본 뒤 다시 돌아와서 답해보세요.';fb.classList.remove('okc');fb.classList.add('show');
+      render();
+    });
+  });
+  document.querySelectorAll('.dt-btn').forEach(function(b){
+    b.addEventListener('click',function(e){e.stopPropagation();
+      var d=document.getElementById('d'+b.dataset.dt);
+      var open=d.classList.toggle('open');
+      b.textContent=open?'🖩 계산 접기':'🖩 계산 펼치기';});
+  });
+  render();
+  (function tex(){
+    if(!window.renderMathInElement)return setTimeout(tex,60);
+    renderMathInElement(document.getElementById('stage'),{delimiters:[
+      {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코스터디 비주얼 풀이</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; min-height: 100vh; font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif; color: #111827; }
+  .main { max-width: 980px; margin: 0 auto; padding: 48px 20px 80px; }
+  .header { text-align: center; margin-bottom: 44px; }
+  .title { font-size: 30px; font-weight: 800; margin: 0 0 12px; color: #111827; }
+  .title span { color: #DC2626; }
+  .subtitle { font-size: 16px; color: #6b7280; line-height: 1.6; margin: 0; }
+  .lesson { margin-bottom: 36px; }
+  .lesson-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #FEE2E2; }
+  .bar { width: 5px; height: 20px; border-radius: 3px; background: #DC2626; }
+  .lesson-name { font-size: 19px; font-weight: 800; color: #1f2937; }
+  .count { font-size: 13px; color: #9ca3af; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 20px; background: #fff; text-decoration: none; color: inherit; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; display: flex; flex-direction: column; gap: 14px; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(220,38,38,.12); border-color: #FECACA; }
+  .name { font-size: 16px; font-weight: 800; color: #1f2937; line-height: 1.4; }
+  .sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #DC2626; color: #fff; font-weight: 700; font-size: 14px; padding: 10px; border-radius: 9px; margin-top: auto; }
+  .empty { text-align: center; color: #9ca3af; padding: 40px 0; }
+  .note { text-align: center; margin-top: 24px; font-size: 14px; color: #9ca3af; line-height: 1.7; }
+  .home { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #6b7280; text-decoration: none; margin-bottom: 24px; }
+  .home:hover { color: #DC2626; }
+</style>
+</head>
+<body>
+<main class="main">
+  <a href="https://costudy.co.kr" class="home">← 코스터디 홈으로</a>
+
+  <header class="header">
+    <h1 class="title">한 단계씩 눌러보는 <span>비주얼 풀이</span></h1>
+    <p class="subtitle">수업에서 다룬 문제를 그림과 함께 한 단계씩 다시 풀어보세요.</p>
+  </header>
+
+  <div id="list"></div>
+
+  <p class="note">풀이는 휴대폰에서 가장 잘 보입니다 · 수업 자료의 QR을 찍으면 해당 문제 풀이로 바로 연결됩니다</p>
+</main>
+
+<script>
+// ─────────────────────────────────────────────
+// 새 풀이가 생기면 아래 배열에 한 줄씩만 추가하세요.
+// 풀이 HTML 파일은 p/ 폴더에 넣으면 됩니다. → 주소: /p/파일명.html
+//   lesson: 수업(자료) 이름 / title: 문제 제목 / file: 파일명 / date: 등록일(선택)
+// 같은 lesson 은 자동으로 한 그룹으로 묶입니다.
+// ─────────────────────────────────────────────
+const SOLUTIONS = [
+  { lesson: "기하 — 직선의 방정식 (p.214~220)", title: "필수예제 01 · 방향벡터가 주어진 직선", file: "vl-e01.html", date: "2026-07" },
+  { lesson: "샘플 자료", title: "샘플 풀이 (테스트용)", file: "sample.html", date: "2026-07" },
+  // ↓ 앞으로 이렇게 추가하면 됩니다
+  // { lesson: "2026 여름특강 1강", title: "이차함수 최대·최소", file: "summer1-p1.html", date: "2026-07" },
+];
+
+const lessons = [];
+SOLUTIONS.forEach(s => {
+  let g = lessons.find(x => x.name === s.lesson);
+  if (!g) { g = { name: s.lesson, items: [] }; lessons.push(g); }
+  g.items.push(s);
+});
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+document.getElementById("list").innerHTML = lessons.length === 0
+  ? '<div class="empty">아직 등록된 풀이가 없습니다.</div>'
+  : lessons.map(l => `
+    <section class="lesson">
+      <div class="lesson-head">
+        <div class="bar"></div>
+        <span class="lesson-name">${esc(l.name)}</span>
+        <span class="count">${l.items.length}문제</span>
+      </div>
+      <div class="grid">
+        ${l.items.map(s => `
+          <a class="card" href="p/${esc(s.file)}">
+            <div>
+              <div class="name">${esc(s.title)}</div>
+              ${s.date ? `<div class="sub">${esc(s.date)}</div>` : ""}
+            </div>
+            <span class="go">풀이 보기 →</span>
+          </a>`).join("")}
+      </div>
+    </section>`).join("");
+</script>
+</body>
+</html>
